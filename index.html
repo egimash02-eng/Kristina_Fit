@@ -64,6 +64,14 @@
         .faq-a { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
         .link-btn { display: flex; align-items: center; justify-content: space-between; text-decoration: none; background: #f8fbf9; color: var(--text); padding: 14px 16px; border-radius: 14px; margin-bottom: 10px; font-weight: 600; font-size: 13.5px; border: 1.5px solid #e8f3ed; cursor: pointer; width: 100%; }
         .link-btn.highlight { background: linear-gradient(135deg, #ff7675, #fd79a8); color: white; border: none; }
+                .streak-badge { display: inline-block; background: #fff3e0; color: #e67e22; padding: 5px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; border: 1px solid #ffe0b2; }
+        .progress-wrap { background: #e8f5e9; border-radius: 12px; height: 12px; overflow: hidden; margin: 8px 0 6px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2ecc71, #16a085); transition: width 0.3s ease; border-radius: 12px; }
+        .progress-text { font-size: 12px; font-weight: 600; color: var(--primary-dark); text-align: center; margin-bottom: 14px; }
+        .custom-habit-row { display: flex; gap: 8px; margin-top: 12px; }
+        .custom-habit-row input { padding: 8px 12px; font-size: 13px; }
+        .btn-small { background: var(--primary); color: white; border: none; border-radius: 12px; padding: 0 14px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+
         .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
     </style>
 </head>
@@ -174,20 +182,32 @@
 
     <div id="daily" class="section">
         <div class="card">
-            <h2>💧 Contor Apă & Obiceiuri Zilnice</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h2 style="margin:0;">💧 Jurnal Zilnic</h2>
+                <span class="streak-badge" id="streakBadge" style="margin:0;">🔥 0 zile la rând</span>
+            </div>
+            
+            <div class="progress-wrap">
+                <div class="progress-fill" id="dailyProgressFill"></div>
+            </div>
+            <div class="progress-text" id="dailyProgressText">Progres azi: 0% — Hai să începem! 💪</div>
+
             <div class="water-tracker">
-                <div style="font-size:12.5px; color:#0984e3; font-weight:600;">Apă băută astăzi (1 pahar = 250 ml)</div>
-                <div class="water-count" id="waterDisplay">0 pahare (0.0 L)</div>
+                <div style="font-size:12.5px; color:#0984e3; font-weight:600;">Apă băută azi (Țintă: 8 pahare / 2.0 L)</div>
+                <div class="water-count" id="waterDisplay">0 / 8 pahare (0.0 L)</div>
                 <div class="water-btns">
+                    <button class="w-btn w-reset" onclick="removeWater()">-1</button>
                     <button class="w-btn w-add" onclick="addWater()">+1 Pahar 💧</button>
-                    <button class="w-btn w-reset" onclick="resetWater()">Resetează</button>
+                    <button class="w-btn w-reset" onclick="resetWater()">Reset</button>
                 </div>
             </div>
-            <div id="habitList">
-                <div class="habit-item" data-id="h1" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>💧 Apă pe stomacul gol dimineața</span></div>
-                <div class="habit-item" data-id="h2" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🥗 Legume la cel puțin 2 mese</span></div>
-                <div class="habit-item" data-id="h3" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🚶‍♀️ 30 min mișcare sau 8.000 pași</span></div>
-                <div class="habit-item" data-id="h4" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🚫 Zero zahăr adăugat și sucuri azi</span></div>
+
+            <div style="font-size:13px; font-weight:600; margin-bottom:8px; color:var(--text);">✅ Obiceiurile tale de azi:</div>
+            <div id="habitList"></div>
+
+            <div class="custom-habit-row">
+                <input type="text" id="newHabitInput" placeholder="Adaugă un obicei propriu (ex: Ceai verde)...">
+                <button class="btn-small" onclick="addCustomHabit()">+ Adaugă</button>
             </div>
         </div>
     </div>
@@ -330,15 +350,81 @@
         document.getElementById('resultBox').style.display = 'block';
     }
 
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('k_last_date') !== todayKey) {
+        if (localStorage.getItem('k_today_complete') === '1') {
+            let s = parseInt(localStorage.getItem('k_streak') || '0') + 1;
+            localStorage.setItem('k_streak', s);
+        } else if (localStorage.getItem('k_last_date')) {
+            localStorage.setItem('k_streak', '0');
+        }
+        localStorage.setItem('k_water', '0');
+        localStorage.setItem('k_done_habits', '[]');
+        localStorage.setItem('k_today_complete', '0');
+        localStorage.setItem('k_last_date', todayKey);
+    }
+
+    const defaultHabits = [
+        { id: 'h1', text: '💧 Apă pe stomacul gol dimineața' },
+        { id: 'h2', text: '🥗 Legume la cel puțin 2 mese' },
+        { id: 'h3', text: '🚶‍♀️ 30 min mișcare sau 8.000 pași' },
+        { id: 'h4', text: '🚫 Zero zahăr adăugat și sucuri azi' },
+        { id: 'h5', text: '🍽️ Cină ușoară cu 3h înainte de somn' },
+        { id: 'h6', text: '😴 7–8 ore de somn odihnitor' }
+    ];
+
     let glasses = parseInt(localStorage.getItem('k_water') || '0');
+    let customHabits = JSON.parse(localStorage.getItem('k_custom_habits') || '[]');
+    let doneHabits = JSON.parse(localStorage.getItem('k_done_habits') || '[]');
+
+    function renderHabits() {
+        const list = document.getElementById('habitList');
+        const all = [...defaultHabits, ...customHabits];
+        list.innerHTML = all.map(h => {
+            const isDone = doneHabits.includes(h.id);
+            return `<div class="habit-item ${isDone ? 'done' : ''}" onclick="toggleHabit('${h.id}')">
+                <div class="habit-check">✓</div><span>${h.text}</span>
+            </div>`;
+        }).join('');
+        updateDailyProgress();
+    }
+
+    function toggleHabit(id) {
+        if (doneHabits.includes(id)) {
+            doneHabits = doneHabits.filter(x => x !== id);
+        } else {
+            doneHabits.push(id);
+        }
+        localStorage.setItem('k_done_habits', JSON.stringify(doneHabits));
+        renderHabits();
+    }
+
+    function addCustomHabit() {
+        const inp = document.getElementById('newHabitInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        customHabits.push({ id: 'c_' + Date.now(), text: '⭐ ' + val });
+        localStorage.setItem('k_custom_habits', JSON.stringify(customHabits));
+        inp.value = '';
+        renderHabits();
+    }
+
     function updateWaterUI() {
         let liters = (glasses * 0.25).toFixed(2);
-        document.getElementById('waterDisplay').innerText = glasses + " pahare (" + liters + " L)";
+        document.getElementById('waterDisplay').innerText = glasses + " / 8 pahare (" + liters + " L)";
+        updateDailyProgress();
     }
     function addWater() {
         glasses++;
         localStorage.setItem('k_water', glasses);
         updateWaterUI();
+    }
+    function removeWater() {
+        if (glasses > 0) {
+            glasses--;
+            localStorage.setItem('k_water', glasses);
+            updateWaterUI();
+        }
     }
     function resetWater() {
         glasses = 0;
@@ -346,22 +432,34 @@
         updateWaterUI();
     }
 
-    function toggleHabit(el) {
-        el.classList.toggle('done');
-        const id = el.getAttribute('data-id');
-        localStorage.setItem('k_habit_' + id, el.classList.contains('done') ? '1' : '0');
+    function updateDailyProgress() {
+        const totalHabits = defaultHabits.length + customHabits.length;
+        const habitScore = totalHabits ? (doneHabits.length / totalHabits) * 60 : 0;
+        const waterScore = Math.min(1, glasses / 8) * 40;
+        const pct = Math.round(habitScore + waterScore);
+
+        document.getElementById('dailyProgressFill').style.width = pct + '%';
+        let msg = `Progres azi: ${pct}% — `;
+        if (pct === 0) msg += 'Hai să începem! 💪';
+        else if (pct < 50) msg += 'Început bun, continuă tot așa! 🌱';
+        else if (pct < 100) msg += 'Ești aproape de țintă! ✨';
+        else {
+            msg = '🎉 100% Complet! Kristina e mândră de tine!';
+            localStorage.setItem('k_today_complete', '1');
+        }
+        document.getElementById('dailyProgressText').innerText = msg;
+
+        let streak = parseInt(localStorage.getItem('k_streak') || '0');
+        if (pct === 100) streak += 1;
+        document.getElementById('streakBadge').innerText = `🔥 ${streak} ${streak === 1 ? 'zi' : 'zile'} la rând`;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
         afiseazaMeniulZilei();
         updateWaterUI();
-        document.querySelectorAll('.habit-item').forEach(el => {
-            const id = el.getAttribute('data-id');
-            if (localStorage.getItem('k_habit_' + id) === '1') {
-                el.classList.add('done');
-            }
-        });
+        renderHabits();
     });
+
 
     function shareApp() {
         if (navigator.share) {
