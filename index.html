@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kristina | Slăbit Sănătos & Lifestyle</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --primary-dark: #27ae60;
+            --accent: #ff7675;
+            --bg: #f4f9f6;
+            --card: #ffffff;
+            --text: #2d3436;
+            --muted: #636e72;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; padding: 20px 15px 50px; }
+        .app-container { width: 100%; max-width: 460px; }
+        .profile-card { background: linear-gradient(135deg, #2ecc71, #1abc9c); color: white; border-radius: 24px; padding: 28px 20px; text-align: center; box-shadow: 0 10px 25px rgba(46, 204, 113, 0.25); margin-bottom: 20px; }
+        .avatar { width: 85px; height: 85px; border-radius: 50%; background: white; font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; border: 4px solid rgba(255,255,255,0.6); }
+        .profile-card h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .profile-card p { font-size: 14px; opacity: 0.95; margin-bottom: 14px; }
+        .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; background: #e3efe8; padding: 6px; border-radius: 16px; }
+        .tab-btn { flex: 1; border: none; background: transparent; padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+        .tab-btn.active { background: var(--card); color: var(--primary-dark); box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 17px; margin-bottom: 12px; color: var(--text); }
+        .input-group { margin-bottom: 12px; width: 100%; }
+        .input-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+        .input-row { display: flex; gap: 10px; }
+        input, select { width: 100%; padding: 11px 12px; border: 1.5px solid #dfe6e9; border-radius: 12px; font-size: 14px; outline: none; }
+        input:focus, select:focus { border-color: var(--primary); }
+        .btn-main { width: 100%; background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; border: none; padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+        .result-box { margin-top: 16px; background: #eefaf3; border: 1px solid #b8e9cc; border-radius: 14px; padding: 15px; display: none; }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; margin-top: 8px; }
+        .stat-box { background: white; padding: 10px; border-radius: 12px; }
+        .stat-val { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+        .stat-label { font-size: 11px; color: var(--muted); }
+        .habit-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #f8fbf9; margin-bottom: 10px; cursor: pointer; }
+        .habit-item.done { background: #e6f9ee; text-decoration: line-through; color: var(--muted); }
+        .habit-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; flex-shrink: 0; }
+        .habit-item.done .habit-check { background: var(--primary); }
+        .link-btn { display: flex; align-items: center; justify-content: space-between; text-decoration: none; background: #f8fbf9; color: var(--text); padding: 15px 18px; border-radius: 16px; margin-bottom: 12px; font-weight: 600; font-size: 14px; border: 1.5px solid #e8f3ed; }
+        .link-btn.highlight { background: linear-gradient(135deg, #ff7675, #fd79a8); color: white; border: none; }
+        .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="profile-card">
+        <div class="avatar">🥦</div>
+        <h1>Kristina 🥑🥒</h1>
+        <p>Aici este despre slăbit sănătos, vă ajut cu drag 😊</p>
+        <span class="badge">✨ Comunitatea @kristina36708</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('calc', this)">🧮 Calculator</button>
+        <button class="tab-btn" onclick="openTab('plan', this)">🥗 Ghid Zilnic</button>
+        <button class="tab-btn" onclick="openTab('contact', this)">💌 Contact</button>
+    </div>
+
+    <div id="calc" class="section active">
+        <div class="card">
+            <h2>📊 Calculează-ți necesarul zilnic</h2>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Greutate (kg)</label>
+                    <input type="number" id="weight" placeholder="ex: 68">
+                </div>
+                <div class="input-group">
+                    <label>Înălțime (cm)</label>
+                    <input type="number" id="height" placeholder="ex: 165">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Vârstă (ani)</label>
+                    <input type="number" id="age" placeholder="ex: 28">
+                </div>
+                <div class="input-group">
+                    <label>Activitate</label>
+                    <select id="activity">
+                        <option value="1.2">Sedentară</option>
+                        <option value="1.375" selected>Ușoară (1-3x/săpt)</option>
+                        <option value="1.55">Moderată (3-5x/săpt)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Obiectivul tău</label>
+                <select id="goal">
+                    <option value="lose" selected>Slăbit sănătos (-400 kcal)</option>
+                    <option value="keep">Menținere greutate</option>
+                </select>
+            </div>
+            <button class="btn-main" onclick="calculate()">Calculează acum ✨</button>
+
+            <div class="result-box" id="resultBox">
+                <div style="font-size:13px; font-weight:600; text-align:center;">Recomandarea ta zilnică:</div>
+                <div class="result-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="kcalOut">0</div>
+                        <div class="stat-label">Calorii / zi</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="waterOut">0 L</div>
+                        <div class="stat-label">Apă recomandată</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="plan" class="section">
+        <div class="card">
+            <h2>✅ Checklist-ul Kristinei pentru azi</h2>
+            <p style="font-size:13px; color:#636e72; margin-bottom:14px;">Apasă pe fiecare obicei pe măsură ce îl îndeplinești astăzi:</p>
+            <div class="habit-item" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>💧 1 pahar mare de apă imediat după trezire</span></div>
+            <div class="habit-item" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🥗 Legume verzi la cel puțin 2 mese principale</span></div>
+            <div class="habit-item" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🚶‍♀️ Minim 30 de minute de mers pe jos</span></div>
+            <div class="habit-item" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>🚫 Fără zahăr adăugat și sucuri azi</span></div>
+            <div class="habit-item" onclick="toggleHabit(this)"><div class="habit-check">✓</div><span>😴 Somn odihnitor (7–8 ore) pentru refacere</span></div>
+        </div>
+    </div>
+
+    <div id="contact" class="section">
+        <div class="card">
+            <h2>💬 Hai să vorbim & Recomandări</h2>
+            <a href="https://tiktok.com" target="_blank" class="link-btn highlight">
+                <span>🎵 Profilul meu TikTok (@kristina36708)</span><span>→</span>
+            </a>
+            <a href="https://tiktok.com" target="_blank" class="link-btn">
+                <span>📲 Vreau ajutorul tău pentru slăbit</span><span>→</span>
+            </a>
+            <a href="https://tiktok.com" target="_blank" class="link-btn">
+                <span>🛍️ Recomandările mele preferate</span><span>→</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">Creat cu drag pentru Kristina 💚</div>
+</div>
+
+<script>
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function calculate() {
+        const w = parseFloat(document.getElementById('weight').value);
+        const h = parseFloat(document.getElementById('height').value);
+        const a = parseFloat(document.getElementById('age').value);
+        const act = parseFloat(document.getElementById('activity').value);
+        const goal = document.getElementById('goal').value;
+
+        if (!w || !h || !a) {
+            alert("Te rog completează greutatea, înălțimea și vârsta!");
+            return;
+        }
+
+        let bmr = (10 * w) + (6.25 * h) - (5 * a) - 161;
+        let tdee = Math.round(bmr * act);
+        let finalKcal = goal === 'lose' ? Math.max(1200, tdee - 400) : tdee;
+        let water = (w * 0.033).toFixed(1);
+
+        document.getElementById('kcalOut').innerText = finalKcal + " kcal";
+        document.getElementById('waterOut').innerText = water + " L";
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function toggleHabit(el) {
+        el.classList.toggle('done');
+    }
+</script>
+</body>
+</html>
